@@ -1,6 +1,8 @@
 #include "Windows.h"
 #include "stdio.h"
 
+#include "input.h"
+
 void printBits(size_t const size, void const* const ptr)
 {
 	unsigned char* b = (unsigned char*)ptr;
@@ -16,8 +18,7 @@ void printBits(size_t const size, void const* const ptr)
 	puts("");
 }
 
-int main() {
-	//Connect to COM device
+int connectCom() {
 	HANDLE com;
 	com = CreateFileA("\\\\.\\COM3",
 		GENERIC_READ,
@@ -52,7 +53,7 @@ int main() {
 		printf("Successfully set com state\n");
 	}
 
-	COMMTIMEOUTS timeouts = { 0 }; 
+	COMMTIMEOUTS timeouts = { 0 };
 	timeouts.ReadIntervalTimeout = 20; // Max time between bytes (ms)
 	timeouts.ReadTotalTimeoutMultiplier = 1;  // Per-byte timeout
 	timeouts.ReadTotalTimeoutConstant = 50; // Constant timeout (ms)
@@ -66,7 +67,7 @@ int main() {
 
 		if (bytes_read > 0) {
 			for (int b = 0; b < 6; b++) {
-				printBits(1, buffer+b);
+				printBits(1, buffer + b);
 			}
 			reading = FALSE;
 		}
@@ -74,5 +75,15 @@ int main() {
 	}
 
 	CloseHandle(com);
+	return 0;
+}
+
+int main() {
+	//Connect to COM device
+	while (TRUE) {
+		input_string(6, "PIIIAS");
+		Sleep(1000);
+	}
+
 	return 0;
 }
